@@ -226,10 +226,13 @@ def oof_scores(X, y, splits, empty_mask=None) -> np.ndarray:
     """Out-of-fold probability for every row covered by a test fold, NaN
     elsewhere. Empty patches are forced to 0 (never accepted)."""
     scores = np.full(len(y), np.nan)
+    covered = np.zeros(len(y), bool)
     for tr, te in splits:
         scores[te] = _fit_predict(X[tr], y[tr], X[te])
+        covered[te] = True
     if empty_mask is not None:
-        scores[np.asarray(empty_mask, bool)] = 0.0
+        # Rows no test fold covers keep NaN: they have no held-out score.
+        scores[np.asarray(empty_mask, bool) & covered] = 0.0
     return scores
 
 

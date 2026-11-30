@@ -344,6 +344,17 @@ def test_empty_patch_never_accepted():
     assert rep['n_resolved'] == int(y.sum())
 
 
+def test_empty_patch_in_skipped_repo_gets_no_score():
+    # An empty patch in a repo that is never a test fold has no held-out
+    # score; it must not re-enter the metrics as a forced 0.
+    rows = synthetic_rows(seed=0)
+    rows[-1]['features']['patch_empty'] = 1.0
+    rows[-1]['resolved'] = False
+    sets = {'s': ['agree_lines']}
+    rep = rc.evaluate(rows, n_boot=20, feature_sets=sets)
+    assert rep['models']['s']['loro']['n_scored'] == len(rows) - 1  # httpx, the lone-task repo
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
     failed = skipped = 0
