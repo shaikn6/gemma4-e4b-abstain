@@ -9,6 +9,7 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "deps"
+    open-pull-requests-limit: 0
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -18,3 +19,4 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci"
+    open-pull-requests-limit: 0
