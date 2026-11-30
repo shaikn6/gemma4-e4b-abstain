@@ -249,7 +249,7 @@ def heldout_selective(X, y, splits, target=0.9, empty_mask=None, seed=0) -> dict
         inner_scores = oof_scores(X, y, inner, empty)[tr] if inner else np.zeros(len(tr))
         t = threshold_for_precision(inner_scores, y[tr], target)
         te_scores = _fit_predict(X[tr], y[tr], X[te])
-        te_scores[empty[te]] = 0.0
+        te_scores[empty[te]] = -np.inf  # never accepted, even if t <= 0
         acc = te_scores >= t
         accepted[te], covered[te] = acc, True
         folds.append({'n_test': int(len(te)), 'threshold': t,
