@@ -355,6 +355,18 @@ def test_empty_patch_in_skipped_repo_gets_no_score():
     assert rep['models']['s']['loro']['n_scored'] == len(rows) - 1  # httpx, the lone-task repo
 
 
+def test_heldout_rule_never_accepts_empty_patch():
+    # When accept-all already meets the target, the threshold falls to the
+    # forced 0 of the empty patches; they must still be refused.
+    n = 60
+    X = np.random.default_rng(0).normal(size=(n, 2))
+    empty = np.arange(n) % 10 == 0
+    y = (~empty).astype(float)
+    h = rc.heldout_selective(X, y, rc.cv_splits(y), target=0.5, empty_mask=empty)
+    assert h['n_accepted'] == int((~empty).sum())
+    assert h['precision'] == 1.0
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
     failed = skipped = 0
